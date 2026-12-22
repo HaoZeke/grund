@@ -45,12 +45,13 @@ def test_a_share_is_the_ratio_not_the_part_count():
         "table": "MAN00101",
         "period": "2024",
         "labels": {"Sex": "Females"},
+        "op": "share",
         "inputs": ["190000", "383000"],
     }
     assert check_claim(question, percent, cells) is None
     lone = dict(percent, value="190000", inputs=["190000", "383000"])
     assert check_claim(question, lone, cells) == "recompute_mismatch"
-    only_part = {"value": "190000", "table": "MAN00101", "period": "2024", "labels": {"Sex": "Females"}}
+    only_part = {"value": "190000", "table": "MAN00101", "period": "2024", "labels": {"Sex": "Females"}, "op": "share"}
     assert check_claim(question, only_part, cells[:1]) == "recompute_mismatch"
 
 

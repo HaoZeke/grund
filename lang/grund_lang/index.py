@@ -1349,6 +1349,13 @@ def save_index(
         "catalogue_sha256": _file_sha256(catalogue) if catalogue else None,
     }
     save_bm25(index, out)
+    from grund_lang.rewrite import install_from_tables
+
+    # Without this file, load_index mines the tables and writes it, which a
+    # read-only index does not allow. One from another catalogue is not reused.
+    rewrites = out / "rewrites.json"
+    rewrites.unlink(missing_ok=True)
+    install_from_tables(index.tables, cache=rewrites)
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest
 

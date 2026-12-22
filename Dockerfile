@@ -100,7 +100,10 @@ RUN python3 -m grund_lang build \
 
 COPY --from=ui /src/dist ./app/web/dist
 
+# The server writes only data/cache. The directory has to be in the image,
+# because a sandbox makes the rest of /app read-only.
 RUN useradd --create-home --uid 10001 grund \
+    && mkdir -p data/cache \
     && chown -R grund:grund /app
 USER grund
 

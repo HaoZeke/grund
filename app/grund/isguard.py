@@ -22,7 +22,11 @@ _DEATHS = {
 }
 _MARRIAGES = {"hjonavigsla", "marriage", "marriages", "wedding", "weddings"}
 _BEDS = {"gistirymi", "gistiryma", "rum", "bed", "beds"}
-_EMIGRANTS = {"brottfluttur", "emigrant", "emigrants", "emigration"}
+_EMIGRANTS = {
+    "brottfluttur", "emigrant", "emigrants", "emigration",
+    # The parser reads "brottfluttir" as the participle of the verb.
+    "brottflytja",
+}
 _DENY = {
     "deaths": _DEATHS,
     "marriages": _MARRIAGES,

@@ -1,9 +1,13 @@
+import pytest
+
 from grund.engine import Engine
 from grund_index.catalogue import Catalogue
 from grund_index.embed import Embedder
 from grund_index.model import Table
 
 from test_bind import cpi, population
+
+pytestmark = pytest.mark.usefixtures("gated_answers")
 
 
 class FakeClient:

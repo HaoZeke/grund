@@ -91,7 +91,9 @@ def test_methods_and_paths_are_the_two_api_roots(endpoint):
     rules = [(rule["allow"]["method"], rule["allow"]["path"]) for rule in endpoint["rules"]]
     roots = [urlsplit(base).path for base in BASE.values()]
     # PxWebClient sends a GET without a body and a POST with one.
-    assert sorted(rules) == sorted((method, f"{root}/**") for method in ("GET", "POST") for root in roots)
+    assert sorted(rules) == sorted(
+        (method, f"{root}/**") for method in ("GET", "POST") for root in roots
+    )
 
 
 def test_rules_are_enforced_and_not_only_logged(endpoint):
@@ -220,7 +222,11 @@ def tools(tmp_path) -> Path:
 
 def launch(tools: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        ["/bin/sh", str(LAUNCHER), *args], env={"PATH": str(tools)}, capture_output=True, text=True, check=False
+        ["/bin/sh", str(LAUNCHER), *args],
+        env={"PATH": str(tools)},
+        capture_output=True,
+        text=True,
+        check=False,
     )
 
 
@@ -228,7 +234,9 @@ def launch(tools: Path, *args: str) -> subprocess.CompletedProcess:
 def test_launcher_starts_the_image_with_the_policy(tools, tmp_path, image):
     log = tmp_path / "calls"
     stub = tools / "openshell"
-    stub.write_text(f'#!/bin/sh\nfor word; do printf "%s\\t" "$word"; done >>"{log}"\necho "$PWD" >>"{log}"\n')
+    stub.write_text(
+        f'#!/bin/sh\nfor word; do printf "%s\\t" "$word"; done >>"{log}"\necho "$PWD" >>"{log}"\n'
+    )
     stub.chmod(0o755)
     done = launch(tools, *([image] if image else []))
     assert done.returncode == 0, done.stderr

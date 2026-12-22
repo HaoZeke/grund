@@ -809,7 +809,9 @@ class Engine:
             with request_state.scoped(gate_active=True):
                 ranker = self.ask(question, language)
             detail = ranker.get("detail")
-            if isinstance(detail, dict) and detail.get("kind") in {"non_statistics", "opinion", "future"}:
+            if isinstance(detail, dict) and (
+                detail.get("kind") in {"non_statistics", "opinion", "future"} or detail.get("reason") == "month_missing"
+            ):
                 return ranker
             return self._agree_with_hybrid(question, parsed, ranker, rail_log, started)
 

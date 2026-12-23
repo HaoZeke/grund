@@ -972,7 +972,7 @@ def _two_sided_gap(question: str, cells: list[dict]) -> bool:
 def _asks_percent_share(question: str) -> bool:
     """A share or a percent, not a percent change."""
     text = fold(question)
-    if re.search(r"\b(prosentubreyting|percent change|by what percent|um hve \w* prosent)\b", text):
+    if re.search(r"\b(prosentubreyting|percent change|by what percent(?:age)?|um hve \w* prosent)\b", text):
         return False
     return bool(
         re.search(r"\b(hlutfall|hlutdeild|percentage|percent of|what share|what proportion)\b", text)

@@ -223,6 +223,26 @@ def test_a_year_beside_the_candidate_is_the_period_on_both_rails():
     assert ok and py == "unsupported_cell", (py, ruby)
 
 
+def test_by_what_percentage_is_a_change_on_both_rails():
+    cells = [
+        _complete(
+            {
+                "table_id": "VIS01000",
+                "title": "Consumer price index",
+                "value": value,
+                "period": year,
+                "labels": {"Year": year},
+            }
+        )
+        for value, year in (("100", "2024"), ("110", "2025"))
+    ]
+    claim = {"op": "yoy_pct", "value": "10", "cells": cells}
+    for words in ("percent", "percentage"):
+        asked = f"By what {words} did the index rise from 2024 to 2025?"
+        ok, py, ruby = _agree(asked, claim, cells)
+        assert ok and py == "", (words, py, ruby)
+
+
 def test_fixture_rails_agree():
     mismatches = []
     for line in CASES.read_text(encoding="utf-8").splitlines():

@@ -588,7 +588,7 @@ module Grund
 
     def asks_percent_share?(question)
       text = fold(question)
-      return false if text.match?(/\b(prosentubreyting|percent change|by what percent|um hve \w* prosent)\b/)
+      return false if text.match?(/\b(prosentubreyting|percent change|by what percent(?:age)?|um hve \w* prosent)\b/)
 
       text.match?(/\b(hlutfall|hlutdeild|percentage|percent of|what share|what proportion)\b/) ||
         text.match?(/\bhve stort hlutfall\b/)

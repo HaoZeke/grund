@@ -6,7 +6,7 @@ Grund picks a PxWeb table, checks the query against that table's real variables,
 
 This is an entry for GAGNAÞON 2026.
 Grund is not an official Statistics Iceland product.
-The project stack is NVIDIA OpenShell, snelnext, vangrail, and ljos.
+Its checks run on [vangrail](https://github.com/HaoZeke/vangrail), and the image can run inside an [OpenShell sandbox](#openshell-sandbox).
 
 ## Live demo
 
@@ -21,7 +21,8 @@ The default deterministic mode needs no API key.
 
 1. **Plan.**
    The question is parsed into a measure, a place, a period, and any arithmetic it asks for.
-   `GRUND_PLANNER=deterministic` is the default and the mode every frozen score was measured in.
+   Every frozen score was measured with `GRUND_PLANNER=deterministic`, which `script/freeze_run.sh` sets.
+   Without that variable the planner is `auto`: it asks a model only when `GRUND_LLM_BASE_URL` is set, and plans in code otherwise.
 2. **Search the catalogue.**
    `data/catalogue.jsonl` lists 2,104 Statistics Iceland tables.
    Retrieval (`app/grund/retrieve.py`) ranks them with BM25 over titles and paths, a character n-gram (chargram) index, and `multilingual-e5-small` embeddings in `data/index-e5-small`.
@@ -207,7 +208,8 @@ This check is not wired in yet.
 
 ## Frozen submission
 
-This tree is the frozen GAGNAÞON entry: base `2637b291` plus the frame build and `GRUND_UNEMP_GUARD`.
+Commit `4f0bbaa` is the frozen GAGNAÞON entry: base `2637b291` plus the frame build and `GRUND_UNEMP_GUARD`.
+[`CHANGELOG.md`](CHANGELOG.md) lists what changed after it.
 Clone the public repository as usual with `git clone https://github.com/HaoZeke/grund.git`.
 If you start from the `grund-pub.bundle` file instead, clone it with `git clone -b main grund-pub.bundle grund`.
 One command starts the Ruby rail and the API with that environment.
@@ -269,7 +271,8 @@ These index files are in the repository:
 
 ### Frozen scores
 
-These are measured on this frozen tree, with the Ruby rail and the full indexes: `data/index`, `data/index-lang`, `data/index-e5-small`, and the e5-small weights.
+These are measured on the frozen entry, with the Ruby rail and the full indexes: `data/index`, `data/index-lang`, `data/index-e5-small`, and the e5-small weights.
+Version 0.2.0 has not been scored again.
 A question counts as right only when the sentence states the gold number and the answer cites an accepted table.
 A refusal is not counted as right.
 The intervals are Wilson 95% intervals on the share right.
@@ -513,7 +516,7 @@ export GRUND_PLANNER=auto
 
 `GRUND_PLANNER=deterministic` forces the code path.
 The eval harness always does that.
-`GRUND_LLM_PROSE=1` lets the model rewrite the sentence; if the rewrite contains a figure that is not on the allow-list, the template is kept.
+`GRUND_LLM_PROSE=1` lets the model rewrite the sentence; if an output rail blocks the rewrite, for example because of a figure that is not on the allow-list, the template is kept.
 
 Embeddings default to `intfloat/multilingual-e5-large` through FastEmbed.
 That is the e5 checkpoint FastEmbed 0.9 actually ships; `multilingual-e5-small` is not in that build.
@@ -557,6 +560,8 @@ Without the weights, retrieval falls back to the character n-gram index in `data
 ## Prior work
 
 The rails follow the protocol in [vangrail](https://github.com/HaoZeke/vangrail): one check, statuses `passed` / `modified` / `blocked`, and a locked plan that is not allowed to grow a tool call.
-Grund does not shell out to the Ruby gem.
+The cell-claim rail is Ruby code on top of vangrail.
+Grund asks the checker on `127.0.0.1:9293`, and runs `script/grund_guard_once.rb` as a subprocess when none is listening.
+The other rails are Python.
 Number grounding here is deterministic, because a statistics figure has an exact cell.
 See `rails/SPEC.md` and `docs/design.md`.

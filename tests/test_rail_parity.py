@@ -201,6 +201,28 @@ def test_a_breakdown_nobody_asked_for_tries_the_next_table_on_both_rails():
     assert rail_effect(reason, [reason], computed=True) == "retry"
 
 
+def test_a_year_beside_the_candidate_is_the_period_on_both_rails():
+    votes = _complete(
+        {
+            "table_id": "KOS07112",
+            "title": "Results of presidential elections by candidate and constituency 1952-1996",
+            "value": "15594",
+            "period": "",
+            "labels": {
+                "Candidate and year of election": "Vigdís Finnbogadóttir 1980",
+                "Unit": "Number valid votes",
+                "Constituency": "Reykjavík",
+            },
+        }
+    )
+    claim = {"op": "level", "value": "15594", "cells": [votes]}
+    asked = "How many valid votes did Vigdís Finnbogadóttir get in Reykjavík in the {} presidential election?"
+    ok, py, ruby = _agree(asked.format(1980), claim, [votes])
+    assert ok and py == "", (py, ruby)
+    ok, py, ruby = _agree(asked.format(1988), claim, [votes])
+    assert ok and py == "unsupported_cell", (py, ruby)
+
+
 def test_fixture_rails_agree():
     mismatches = []
     for line in CASES.read_text(encoding="utf-8").splitlines():

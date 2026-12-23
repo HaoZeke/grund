@@ -906,7 +906,7 @@ module Grund
       years = focus_years(ctx, question)
       return true if years.empty?
       if years.size == 1
-        return cells.any? { |cell| time_years(cell).include?(years.first) }
+        return cells.any? { |cell| (time_years(cell) + label_years(cell)).include?(years.first) }
       end
       allowed = years
       cells.all? do |cell|
@@ -925,6 +925,17 @@ module Grund
 
     def time_years(cell)
       time_text(cell).scan(/(?:19|20)\d{2}/)
+    end
+
+    # "Candidate and year of election" holds "Vigdís Finnbogadóttir 1980", and
+    # the table has no other period. A year of birth is not the period, and
+    # "1999-2000" does not name one year.
+    def label_years(cell)
+      stringify_keys(cell['labels'] || {}).flat_map do |key, value|
+        key_f = fold(key)
+        years = value.to_s.scan(/(?:19|20)\d{2}/)
+        key_f.match?(/\b(?:year|ar)\b/) && !birth_key?(key_f) && years.size == 1 ? years : []
+      end
     end
 
     def period_tokens(ctx, question)

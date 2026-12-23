@@ -122,6 +122,26 @@ class CellClaimTest < Minitest::Test
     assert_match(/period/, result.reason)
   end
 
+  def test_a_year_beside_the_candidate_is_the_period_of_the_cell
+    votes = lambda do |year|
+      question = "How many valid votes did Vigdís Finnbogadóttir get in Reykjavík in the #{year} presidential election?"
+      labels = { 'Candidate and year of election' => 'Vigdís Finnbogadóttir 1980', 'Unit' => 'Number valid votes', 'Constituency' => 'Reykjavík' }
+      cited = cell('KOS07112', '15594', '', labels, {})
+      check('The figure was 15594.', payload(question, claim('15594', '15594', 'level', [cited]), periods: [year]))
+    end
+    assert_equal :passed, votes.call('1980').status, votes.call('1980').reason
+    assert_match(/period/, votes.call('1988').reason)
+  end
+
+  def test_a_year_of_birth_or_a_span_is_not_the_period_of_the_cell
+    question = 'How many people were counted in 2000?'
+    [['Birth year', '2000'], ['Academic year', '1999-2000']].each do |key, value|
+      cited = cell('MAN11351', '4315', '', { key => value }, {})
+      result = check('The figure was 4315.', payload(question, claim('4315', '4315', 'level', [cited]), periods: ['2000']))
+      assert_equal :blocked, result.status
+    end
+  end
+
   def test_a_count_is_not_answered_by_a_rate
     question = 'How many people live in Iceland?'
     cited = cell('HEI11501', '2.6', '2024', { 'Unit' => 'Children per woman' }, { 'Unit' => 'total' })

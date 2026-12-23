@@ -22,7 +22,8 @@ _MEASURE_STOP = {
     "what", "was", "were", "hver", "hvad", "arid", "from", "fra", "til",
     "and", "the", "did", "how", "much", "many", "percentage", "percent",
     "prosent", "with", "med", "eftir", "that", "this", "sem",
-    "increase", "increased", "decrease", "decreased", "number", "numbers",
+    "increase", "increased", "decrease", "decreased", "change", "changed",
+    "number", "numbers",
     "fleiri", "margar", "margir", "morgum", "iceland", "islandi", "island",
     "fjoldi", "fjolda", "points", "point", "stig",
     "january", "february", "march", "april", "june", "july", "august",
@@ -180,7 +181,7 @@ def _measure_tokens(text: str) -> set[str]:
     for token in tokens(text):
         if len(token) < 6 or token.isdigit() or token in _MEASURE_STOP:
             continue
-        if token.startswith(("haekk", "laekk", "fjolg", "faekk")):
+        if token.startswith(("haekk", "laekk", "fjolg", "faekk", "breyt")):
             continue
         kept.add(_norm(token))
     return kept

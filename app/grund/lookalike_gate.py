@@ -16,6 +16,8 @@ from grund.parse import parse_question
 from grund.subject_veto import search_leader_title, subject_gap
 from grund_index.textutil import fold, tokens
 
+# Change verbs and calendar words. They are not the measure. The loose gate
+# reads the same words.
 _MEASURE_STOP = {
     "what", "was", "were", "hver", "hvad", "arid", "from", "fra", "til",
     "and", "the", "did", "how", "much", "many", "percentage", "percent",
@@ -163,6 +165,7 @@ def _frame_keeps(catalogue, frame, result: dict) -> bool:
 
 
 def _norm(token: str) -> str:
+    """Overnight-stay inflections are one measure. Hotel occupancy is not."""
     if token.startswith(("gistinott", "gistinaet", "gistinat")):
         return "gistinaetur"
     if token.startswith("overnight"):

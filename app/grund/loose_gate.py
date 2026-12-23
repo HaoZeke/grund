@@ -13,23 +13,10 @@ from __future__ import annotations
 
 import re
 
+from grund.lookalike_gate import _covers, _measure_tokens
 from grund.parse import parse_question
 from grund.subject_veto import leader_title, titles_gap
-from grund_index.textutil import fold, tokens
-
-# Change verbs and calendar words. They are not the measure.
-_MEASURE_STOP = {
-    "what", "was", "were", "hver", "hvad", "arid", "from", "fra", "til",
-    "and", "the", "did", "how", "much", "many", "percentage", "percent",
-    "prosent", "with", "med", "eftir", "that", "this", "sem",
-    "increase", "increased", "decrease", "decreased", "number", "numbers",
-    "fleiri", "margar", "margir", "morgum", "iceland", "islandi", "island",
-    "fjoldi", "fjolda", "points", "point", "stig",
-    "january", "february", "march", "april", "june", "july", "august",
-    "september", "october", "november", "december", "januar", "februar",
-    "mars", "april", "juni", "juli", "agust", "september", "oktober",
-    "november", "desember",
-}
+from grund_index.textutil import fold
 
 _MALE = re.compile(r"\b(men|males?|karlar|karl)\b")
 _FEMALE = re.compile(r"\b(women|females?|konur|kona|kven\w*)\b")
@@ -115,42 +102,6 @@ def _stated_op(result: dict) -> str:
     if claims and isinstance(claims[0], dict):
         return str(claims[0].get("op") or "")
     return ""
-
-
-def _norm(token: str) -> str:
-    """Overnight-stay inflections are one measure. Hotel occupancy is not."""
-    if token.startswith("gistinott") or token.startswith("gistinaet") or token.startswith("gistinat"):
-        return "gistinaetur"
-    if token.startswith("overnight"):
-        return "overnight"
-    if token.startswith("fjold"):
-        return "fjoldi"
-    return token
-
-
-def _measure_tokens(text: str) -> set[str]:
-    kept = set()
-    for token in tokens(text):
-        if len(token) < 6 or token.isdigit() or token in _MEASURE_STOP:
-            continue
-        if token.startswith(("haekk", "laekk", "fjolg", "faekk")):
-            continue
-        kept.add(_norm(token))
-    return kept
-
-
-def _covers(have: set[str], word: str) -> bool:
-    for token in have:
-        if token == word:
-            return True
-        common = 0
-        for left, right in zip(token, word):
-            if left != right:
-                break
-            common += 1
-        if common >= 6:
-            return True
-    return False
 
 
 def _sexes(text: str) -> tuple[bool, bool]:

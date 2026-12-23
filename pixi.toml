@@ -1,6 +1,6 @@
 [workspace]
 name = "grund"
-version = "0.1.0"
+version = "0.2.0"
 description = "Grounded answers over Statistics Iceland PxWeb"
 channels = ["conda-forge"]
 platforms = ["linux-64"]

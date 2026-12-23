@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from grund_rails.grounding import CitationRail, NumberGroundingRail, RefusalRail
 from grund_rails.patterns import InjectedInstructionsRail, JailbreakRail
 from grund_rails.rail import Rail
 from grund_rails.result import Result
@@ -35,9 +36,13 @@ class RailEngine:
 
 
 def default_engine() -> RailEngine:
+    """Every rail of rails.yaml except cell_claim, which vangrail_client calls."""
     return RailEngine(
         [
             JailbreakRail(),
             InjectedInstructionsRail(),
+            NumberGroundingRail(),
+            CitationRail(),
+            RefusalRail(),
         ]
     )

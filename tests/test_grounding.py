@@ -1,7 +1,20 @@
+from pathlib import Path
+
+import pytest
+import yaml
+
 from grund_rails.engine import default_engine
 from grund_rails.grounding import NumberGroundingRail
 from grund_rails.plan import Plan, PlanError
-import pytest
+
+
+def test_the_engine_runs_the_rails_the_flows_list():
+    flows = yaml.safe_load((Path(__file__).parents[1] / "rails" / "rails.yaml").read_text(encoding="utf-8"))["flows"]
+    engine = default_engine()
+    for side, names in flows.items():
+        running = {rail.name for rail in engine.rails if rail.applies_to(side)}
+        # The checker process runs cell_claim.
+        assert running == set(names) - {"cell_claim"}, side
 
 
 def test_grounding_accepts_a_cell_and_a_derived_percent():

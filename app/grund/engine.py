@@ -1957,14 +1957,14 @@ class Engine:
             draft,
             {"language": parsed.language, "allowed": allowed, "refused": False, "source": {"table_id": "x", "retrieved_at": "x", "cells": [1], "api_url": "x"}},
         )
-        grounding = next((result for result in results if result.rail == "number_grounding"), None)
-        if grounding and grounding.blocked_turn():
+        blocked = self.rails.first_block(results)
+        if blocked is not None:
             return prose, {
                 "status": "modified",
                 "certain": True,
-                "rail": "number_grounding",
+                "rail": blocked.rail,
                 "reason": "model sentence replaced by the template",
-                "categories": grounding.categories,
+                "categories": blocked.categories,
             }
         return draft.strip(), None
 

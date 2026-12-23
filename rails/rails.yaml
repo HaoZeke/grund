@@ -1,4 +1,5 @@
-# Ordered flows. Names match grund_rails.engine.default_engine.
+# Flows per side. Names match grund_rails.engine.default_engine, except
+# cell_claim, which grund_rails.vangrail_client runs.
 protocol:
   statuses: [passed, modified, blocked]
   certain_is_orthogonal: true

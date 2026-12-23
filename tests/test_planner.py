@@ -150,6 +150,35 @@ def test_model_planner_keeps_the_template_sentence():
     assert "sentence" not in chat.calls[0]["messages"][0]["content"].lower()
 
 
+def rewritten(monkeypatch, draft):
+    monkeypatch.setenv("GRUND_LLM_PROSE", "1")
+    engine = Engine(catalogue(), client=FakeClient(), chat=ScriptedChat(draft), planner="deterministic")
+    return engine.ask("What was the consumer price index in June 2024?")
+
+
+def test_a_rewrite_with_the_same_figures_is_kept(monkeypatch):
+    draft = "In June 2024 the consumer price index stood at 630.3."
+    result = rewritten(monkeypatch, draft)
+    assert result["answer"].startswith(draft)
+    assert all(rail["status"] == "passed" for rail in result["rails"])
+
+
+@pytest.mark.parametrize(
+    ("draft", "rail", "category"),
+    [
+        ("The index was 630.3, up from 599.9 a year before.", "number_grounding", "ungrounded_number"),
+        (" ", "refusal", "empty"),
+    ],
+)
+def test_a_rewrite_that_a_rail_blocks_gives_way_to_the_template(monkeypatch, draft, rail, category):
+    result = rewritten(monkeypatch, draft)
+    assert result["value"] == "630.3"
+    assert "630.3" in result["answer"]
+    assert "599.9" not in result["answer"]
+    replaced = [item for item in result["rails"] if item["status"] == "modified"]
+    assert [(item["rail"], item["categories"]) for item in replaced] == [(rail, [category])]
+
+
 def test_confidence_bands_and_rank_gate():
     assert confidence_band("high") == "high"
     assert confidence_band(0.9) == "high"

@@ -13,6 +13,7 @@ from __future__ import annotations
 import os
 import re
 
+from grund_index.catalogue import Hit
 from grund_index.textutil import fold
 
 _BLOCK = (
@@ -205,9 +206,7 @@ def apply_is_jobs(catalogue, hits: list[Hit], question: str, language: str | Non
         return hits
     kept = [hit for hit in hits if str(hit.table.id).removesuffix(".px") != stem]
     score = max((hit.score for hit in kept), default=0.0) + 1.0
-    from grund_index.catalogue import Hit as _Hit
-
-    lead = _Hit(table=table, score=score, bm25=0.0, cosine=0.0, value_boost=0.0)
+    lead = Hit(table=table, score=score, bm25=0.0, cosine=0.0, value_boost=0.0)
     return [lead] + kept
 
 

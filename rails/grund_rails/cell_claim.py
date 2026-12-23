@@ -1898,8 +1898,9 @@ def check_claim(question: str, claim: dict, cells: list[dict]) -> str | None:
 # A computed sentence is the cells. undeclared_number then means the checker
 # missed a digit, and both the ranker and the tools path keep the sentence.
 # Any other block reason is a retry when the next table might be the one,
-# and a refusal when it cannot.
-_RETRY_REASONS = {"unsupported_cell", "wrong_number", "ungrounded_number"}
+# and a refusal when it cannot. After a slice that nobody asked for, the next
+# table can hold the total; Ruby reports that finding as unsupported_cell.
+_RETRY_REASONS = {"unsupported_cell", "wrong_number", "ungrounded_number", "unrequested_breakdown"}
 
 
 def rail_effect(reason: str | None, categories: list | None = None, *, computed: bool = False) -> str:

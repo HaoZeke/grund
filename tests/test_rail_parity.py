@@ -12,7 +12,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from grund_rails.cell_claim import evaluate
+from grund_rails.cell_claim import evaluate, rail_effect
 
 ROOT = Path(__file__).resolve().parents[1]
 ONCE = ROOT / "script" / "grund_guard_once.rb"
@@ -172,6 +172,33 @@ def test_immigrant_stock_is_not_the_arrivals_and_both_rails_agree():
     ok, py, ruby = _agree(question, flow_claim, [flow])
     assert ok, (py, ruby)
     assert py == ""
+
+
+def test_a_breakdown_nobody_asked_for_tries_the_next_table_on_both_rails():
+    question = "How many people lived in Iceland on 1 January 2026?"
+    citizens = _complete(
+        {
+            "table_id": "MAN04103",
+            "title": "Population by citizenship, sex and age 1998-2026",
+            "value": "323769",
+            "period": "2026",
+            "labels": {"Citizenship": "Iceland", "Sex": "Total", "Age": "Total", "Year": "2026"},
+        }
+    )
+    claim = {
+        "op": "level",
+        "value": "323769",
+        "period": "2026",
+        "measure": "count",
+        "labels": citizens["labels"],
+        "cells": [citizens],
+    }
+    reason = evaluate(question, claim, [citizens], [claim])
+    ruby = _ruby(question, claim, "The figure was 323769.")
+    assert reason == "unrequested_breakdown"
+    assert ruby.get("reason") == "breakdown not asked for"
+    assert rail_effect(ruby["reason"], ruby["categories"], computed=True) == "retry"
+    assert rail_effect(reason, [reason], computed=True) == "retry"
 
 
 def test_fixture_rails_agree():

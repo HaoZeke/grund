@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from grund.engine import Engine
 from grund.scope import uncovered_entities
 from grund_index.catalogue import Catalogue
@@ -110,6 +112,7 @@ def test_month_labels_do_not_cover_mars_and_loose_population_stays_in_scope():
     assert "mars" not in catalogue.month_title_vocab
 
 
+@pytest.mark.usefixtures("gated_answers")
 def test_engine_refuses_out_of_scope_without_fetching_and_still_answers_june():
     catalogue = _catalogue()
     client = CountingClient()

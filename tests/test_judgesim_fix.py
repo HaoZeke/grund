@@ -41,7 +41,9 @@ def test_share_phrase_is_on_only_with_the_flag(monkeypatch):
 def test_discourse_word_does_not_block_when_the_flag_is_on(monkeypatch):
     from grund import scope
 
-    monkeypatch.setattr(scope, "covered", lambda token, catalogue: token != "story")
+    monkeypatch.setattr(
+        scope, "covered", lambda token, catalogue, *, icelandic=False: token != "story"
+    )
     monkeypatch.delenv("GRUND_JUDGESIM", raising=False)
     assert "story" in uncovered_entities("building cost index story", object())
     monkeypatch.setenv("GRUND_JUDGESIM", "1")

@@ -41,6 +41,8 @@ export GRUND_LANG_INDEX="${GRUND_LANG_INDEX:-$ROOT/data/index-lang}"
 export GRUND_E5_DIR="${GRUND_E5_DIR:-$ROOT/data/models/small}"
 export GRUND_E5_SMALL_INDEX="${GRUND_E5_SMALL_INDEX:-$ROOT/data/index-e5-small}"
 export PYTHONPATH="$ROOT/lang:$ROOT/indexer:$ROOT/evalset:$ROOT/rails:$ROOT/app"
+# onnxruntime sends usage reports unless this is set.
+export ORT_DISABLE_TELEMETRY=1
 
 # Pinned public inputs. Nothing here is a secret.
 VANGRAIL_URL=https://github.com/HaoZeke/vangrail

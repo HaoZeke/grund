@@ -310,6 +310,33 @@ docker compose up --build
 
 Stop the container with Ctrl-C, then `docker compose down`.
 
+### OpenShell sandbox
+
+[OpenShell](https://github.com/ai-openshell/openshell) 0.1.10 or newer runs the same image with only the access listed in [`openshell/grund.yaml`](openshell/grund.yaml).
+It needs the `openshell` command and a running gateway.
+
+```bash
+docker compose build
+sh script/openshell_grund.sh
+```
+
+The script checks the policy, runs `script/freeze_run.sh` in a sandbox named `grund`, and forwards port 8741.
+It starts the image `grund:freeze`.
+Pass another name as the first argument if the gateway needs one: Podman calls the local image `localhost/grund:freeze`, and a remote gateway pulls from a registry.
+
+| Access | What the policy allows |
+| --- | --- |
+| Network | GET and POST to the English and Icelandic PxWeb API on `px.hagstofa.is`, from the image's Python only |
+| Write | `data/cache`, `/tmp`, and `/dev/null` |
+| Read | The code and data in `/app`, and the system directories |
+| Credentials | None |
+
+The kernel has to support Landlock, because the sandbox does not start without the file rules.
+A chat model behind `GRUND_LLM_BASE_URL` is another host, so it needs a network rule of its own, and its key belongs in an OpenShell provider.
+`tests/test_openshell_policy.py` fails when the policy and the code disagree.
+
+Stop Grund with Ctrl-C, then `openshell sandbox delete grund`.
+
 ### Without a container
 
 ```bash
@@ -345,7 +372,8 @@ Reusable pieces are outside `app/`:
 | `rails/` | Rail protocol and the checks. See `rails/SPEC.md` |
 | `docs/` | Design, eval, demo script, questions for the 28 October intro |
 | `app/` | The ask path and the chat UI |
-| `tests/` | Validator, arithmetic, number grounding, binding, engine |
+| `openshell/` | The sandbox policy for the container image |
+| `tests/` | Validator, arithmetic, number grounding, binding, engine, sandbox policy |
 
 `Snakefile` and the tasks in `pixi.toml` call the same modules.
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from grund_lang.compound import split_compound
@@ -447,6 +449,43 @@ def test_saved_bm25_reloads_without_rebuilding_postings(tmp_path):
     stored = load_bm25(out / "bm25.json.gz", 1)
     assert stored is not None
     assert stored[0][0]
+
+
+def test_a_saved_index_loads_without_writing_and_follows_its_catalogue(tmp_path):
+    from grund_lang import build_saved_index, load_index
+    from grund_lang.rewrite import aliases, install
+
+    source, out = tmp_path / "source", tmp_path / "index"
+    source.mkdir()
+
+    def build(label):
+        """Three tables, because a name in parentheses counts from its third use."""
+        rows = [
+            {
+                "id": f"MAN0000{number}.px",
+                "lang": "en",
+                "title": f"Population by citizenship {number}",
+                "url": "https://example.test/x",
+                "variables": [{"code": "c", "text": "Citizenship", "values": [["1", label]]}],
+            }
+            for number in range(3)
+        ]
+        (source / "tables.jsonl").write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+        build_saved_index(source, out, embed="chargram")
+
+    try:
+        for label, head, name in [
+            ("Eswatini (Swaziland)", "Eswatini", "Swaziland"),
+            ("Myanmar (Burma)", "Myanmar", "Burma"),
+        ]:
+            build(label)
+            files = {path.name: path.read_bytes() for path in out.iterdir()}
+            install({}, {})
+            load_index(out)
+            assert {path.name: path.read_bytes() for path in out.iterdir()} == files
+            assert aliases() == {fold(head): (fold(name),), fold(name): (fold(head),)}
+    finally:
+        install({}, {})
 
 
 def test_iceland_is_the_place_people_live_not_a_birth_country():

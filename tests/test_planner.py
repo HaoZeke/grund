@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from grund.engine import Engine
 from grund.llm import LLMSettings
 from grund.parse import parse_question
@@ -15,6 +17,8 @@ from grund_index.embed import Embedder
 from grund_index.model import Table, Variable
 from test_bind import cpi, population
 from test_engine import FakeClient
+
+pytestmark = pytest.mark.usefixtures("gated_answers")
 
 
 class ScriptedChat:

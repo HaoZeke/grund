@@ -55,6 +55,9 @@ def test_hybrid_uses_the_shortlist_then_the_rail(monkeypatch):
     class Catalogue:
         tables: list = []
 
+        def search(self, question, k=8, years=None):
+            return [hit]
+
     engine = Engine(Catalogue(), client=_Client(), planner="deterministic")
     engine._lang_shortlist = lambda question, k=20: ([hit], {})
     result = engine.ask("How many people lived in Iceland in 2024?")

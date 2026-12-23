@@ -6,6 +6,8 @@ from grund.parse import parse_question
 
 from test_engine import FakeClient, engine
 
+pytestmark = pytest.mark.usefixtures("gated_answers")
+
 
 def test_month_clarify_is_off_unless_the_flag_is_set(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.delenv("GRUND_CLARIFY_MONTH", raising=False)

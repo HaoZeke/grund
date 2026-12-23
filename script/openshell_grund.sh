@@ -1,14 +1,18 @@
 #!/bin/sh
-# Show how to start Grund inside an OpenShell sandbox.
-# Does not create a sandbox. This machine has no openshell binary and no gateway.
+# Start Grund in an OpenShell sandbox that is held to openshell/grund.yaml.
+# Needs openshell 0.1.10 or newer, a running gateway, and the image built by
+# "docker compose build". IMAGE is the name the gateway knows it by.
+# Usage: sh script/openshell_grund.sh [IMAGE]
 set -eu
+cd "$(dirname "$0")/.."
 
-policy="openshell/grund.yaml"
+policy=openshell/grund.yaml
+image="${1:-grund:freeze}"
 if ! command -v openshell >/dev/null 2>&1; then
-  echo "openshell is not on PATH. The deterministic server and the track-3 scorer do not use it."
-  echo "When a gateway is up, the create line is:"
-else
-  echo "openshell is on PATH. A gateway has to be up before create. The line is:"
+  echo "openshell is not on PATH. See https://github.com/ai-openshell/openshell." >&2
+  echo "Grund runs without a sandbox too: docker compose up --build" >&2
+  exit 127
 fi
-echo "openshell sandbox create --name grund --policy ${policy} -- python3 -m uvicorn grund.api:app --host 0.0.0.0 --port 8741"
-echo "Model calls from inside the sandbox go to https://inference.local. The proxy adds the credential."
+openshell policy lint "$policy"
+exec openshell sandbox create --name grund --from "$image" --policy "$policy" --forward 8741 \
+  -- sh /app/script/freeze_run.sh

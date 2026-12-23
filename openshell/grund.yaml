@@ -1,0 +1,45 @@
+# OpenShell policy for the container image (OpenShell 0.1.10 or newer).
+# script/openshell_grund.sh starts the sandbox with it.
+# tests/test_openshell_policy.py compares it with the code.
+version: 1
+
+filesystem_policy:
+  # The working directory is /app, the code. OpenShell would make it writable.
+  include_workdir: false
+  read_only:
+    - /app
+    - /usr
+    - /lib
+    - /etc
+    - /proc
+    - /dev/urandom
+  read_write:
+    # PxWeb responses and the timer that paces the calls.
+    - /app/data/cache
+    # Log and process id of the Ruby rail.
+    - /tmp
+    - /dev/null
+
+landlock:
+  # The default starts the server without the rules above when the kernel cannot apply them.
+  compatibility: hard_requirement
+
+# No process section: the server keeps the image's USER, which is not root.
+
+network_policies:
+  statistics_iceland:
+    endpoints:
+      - host: px.hagstofa.is
+        port: 443
+        protocol: rest
+        # The default only logs a request that no rule allows.
+        enforcement: enforce
+        # Metadata is read with GET and cells with POST, below the English and the Icelandic root.
+        rules:
+          - allow: {method: GET, path: /pxen/api/v1/en/**}
+          - allow: {method: POST, path: /pxen/api/v1/en/**}
+          - allow: {method: GET, path: /pxis/api/v1/is/**}
+          - allow: {method: POST, path: /pxis/api/v1/is/**}
+    binaries:
+      # The image's python3 is a link to this file, and OpenShell compares the file.
+      - path: /usr/local/bin/python3.12

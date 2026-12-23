@@ -613,6 +613,9 @@ def _select_time(variable: Variable, parsed: ParsedQuestion, operation: str) -> 
 
 _SHARE_QUERY_SKIP = {"percentage", "percent", "proportion", "share", "hlutfall", "hlutdeild"}
 _PERCENT_UNIT = re.compile(r"(percentage|percent|hlutfall|prosent|%)")
+# "By what percent did X change" names the computation, not a row printed in percent.
+_PERCENT_CHANGE_ASK = re.compile(r"\b(by what percent\w*|um hve \w+ prosent\w*)\b")
+_PERCENT_WORDS = {"percentage", "percent", "prosent"}
 
 
 def _percent_unit(label: str) -> bool:
@@ -915,6 +918,10 @@ def _select_category(
         query |= _region_aliases(parsed.folded)
     if parsed.operation == "share":
         query -= _SHARE_QUERY_SKIP
+    elif asked_change := _PERCENT_CHANGE_ASK.search(parsed.folded):
+        # A row that the rest of the question names in percent keeps its word.
+        rest = f"{parsed.folded[:asked_change.start()]} {parsed.folded[asked_change.end():]}"
+        query -= _PERCENT_WORDS - set(tokens(rest))
     preferred = _measure_value(variable, parsed)
     if preferred is not None:
         return [preferred]

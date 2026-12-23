@@ -116,6 +116,49 @@ def test_yoy_on_a_level_table_asks_for_both_years():
     assert values(binding, "Kyn") == ["2"]
 
 
+def test_by_what_percent_does_not_select_the_percent_row():
+    edition = Edition(
+        lang="en",
+        title="People with disability in short stay from home by age and service areas 2011-2022",
+        db="Samfelag",
+        path=["Samfelag"],
+        path_texts=["Society"],
+        url="https://example.test/HEI09409.px",
+        updated=None,
+        variables=[
+            Variable("Year", "Year", True, False, [("2019", "2019"), ("2020", "2020")]),
+            Variable("Area", "Service area", False, False, [
+                ("0", "Total"),
+                ("1", "01 Mosfellsbær and Kjósarhreppur"),
+            ]),
+            Variable("Service", "Service", False, False, [
+                ("0", "Number"),
+                ("1", "Average number of caredays per person"),
+                ("2", "Percent of disabled receiving services in December"),
+            ]),
+        ],
+    )
+    asked = (
+        "By what {} did 01 Mosfellsbær and Kjósarhreppur for People with disability in short stay "
+        "from home by age and service areas {} from 2019 to 2020?"
+    )
+    for words in ("percent", "percentage"):
+        for verb in ("change", "decrease"):
+            binding = bind(edition, parse_question(asked.format(words, verb)))
+            assert binding is not None
+            assert binding.operation == "yoy_pct"
+            assert values(binding, "Year") == ["2019", "2020"]
+            assert values(binding, "Area") == ["1"]
+            assert values(binding, "Service") == ["0"], (words, verb)
+    named = (
+        "By what percent did Percent of disabled receiving services in December for People with "
+        "disability in short stay from home by age and service areas change from 2019 to 2020?"
+    )
+    binding = bind(edition, parse_question(named))
+    assert binding is not None
+    assert values(binding, "Service") == ["2"]
+
+
 def test_alls_is_the_icelandic_total():
     from grund.bind import is_total
 

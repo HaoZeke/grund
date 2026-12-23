@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from grund import __version__
 from grund.engine import Engine
 from grund_index.catalogue import Catalogue
 from grund_index.client import PxWebClient
@@ -28,7 +29,7 @@ async def _lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Grund", version="0.1.0", lifespan=_lifespan)
+app = FastAPI(title="Grund", version=__version__, lifespan=_lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],

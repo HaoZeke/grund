@@ -25,7 +25,7 @@ index = "python -m grund_index.build"
 eval-gen = "python -m grund_eval.generate"
 eval = "python -m grund_eval.harness"
 test = "pytest -q"
-serve = "uvicorn grund.api:app --host 0.0.0.0 --port 8741"
+serve = "uvicorn grund.api:app --host 127.0.0.1 --port 8741"
 ask = "python -m grund"
 
 [activation]

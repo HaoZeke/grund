@@ -348,8 +348,10 @@ If pixi is not available, the same process is:
 
 ```bash
 export PYTHONPATH=indexer:evalset:rails:app
-python -m uvicorn grund.api:app --host 0.0.0.0 --port 8741
+python -m uvicorn grund.api:app --host 127.0.0.1 --port 8741
 ```
+
+Use `--host 0.0.0.0` to open the page from another machine.
 
 The page is the prebuilt UI committed in `app/web/dist`.
 Rebuild it with `cd app/web && npm ci && npm run build` after a frontend change.

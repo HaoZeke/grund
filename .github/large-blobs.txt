@@ -1,0 +1,7 @@
+# Large files that stay in the history, one blob on a line. A new one is refused.
+8378fbc10f177e735a39b78a79f3253a6eb39077 data/catalogue.jsonl
+c0d800feb268a9c29d26fb56e07d089758c88fc9 data/index-e5-small/embeddings.npy
+283c2364bd1173d32a983ea7a37ac9d683bb1c3e data/index-e5-small/tables.jsonl.gz
+a41b8a3805e56b49605385335df99b48c7c5b2ed data/index-e5/embeddings.npy
+68a3f67c1c4feef7c6a3e34f97378a226d51cdea data/index-e5/tables.jsonl.gz
+a3944a94105067ebeb396d8af9302be83a743889 data/index/embeddings.npy

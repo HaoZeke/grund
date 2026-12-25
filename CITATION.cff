@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+title: "grund"
+message: If you use this software, please cite it with the metadata from this file.
+type: software
+abstract: "Answers questions in English or Icelandic from Statistics Iceland tables, citing the published cell or refusing."
+authors:
+  - family-names: Goswami
+    given-names: Rohit
+    email: rgoswami@ieee.org
+    orcid: "https://orcid.org/0000-0002-2393-8056"
+repository-code: "https://github.com/HaoZeke/grund"
+license: MIT
+version: "0.2.0"
+date-released: "2026-12-23"

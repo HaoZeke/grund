@@ -10,9 +10,8 @@ branch_whitelist = ["main"]
 tag_prefix = "v"
 
 pre_bump_hooks = [
-    "bash script/set-version.sh {{version}}",
+  "uv run -q https://raw.githubusercontent.com/stackhands/.github/3a6e71bfc27ba019d768fbd91511a2feb149cd07/tools/release/prepare.py {{version}}",
 ]
-post_bump_hooks = []
 
 [git_hooks]
 

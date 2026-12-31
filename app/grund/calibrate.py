@@ -18,10 +18,18 @@ figure is stated.
 from __future__ import annotations
 
 import json
+import math
 import os
 from pathlib import Path
 
 import numpy as np
+from rgsafemath import (
+    exp_certified,
+    exp_certified_slice,
+    repro_dot,
+    repro_sum,
+    welford_stats,
+)
 
 FEATURES = ("margin", "rerank", "measure", "period", "agreement")
 PENALTY = 10
@@ -41,44 +49,77 @@ def collecting() -> bool:
     return os.environ.get("GRUND_CALIBRATE", "").strip().lower() == "collect"
 
 
-def _sigmoid(value: np.ndarray) -> np.ndarray:
-    clipped = np.clip(value, -30.0, 30.0)
-    return 1.0 / (1.0 + np.exp(-clipped))
+def _sigmoid_scalar(value: float) -> float:
+    clipped = min(max(float(value), -30.0), 30.0)
+    return 1.0 / (1.0 + exp_certified(-clipped))
+
+
+def _sigmoid(value: np.ndarray | float) -> np.ndarray | float:
+    arr = np.asarray(value, dtype=np.float64)
+    if arr.ndim == 0:
+        return _sigmoid_scalar(float(arr))
+    clipped = np.clip(arr, -30.0, 30.0)
+    return 1.0 / (1.0 + exp_certified_slice(-clipped))
 
 
 def fit_logistic(features: list[dict], labels: list[int], steps: int = 600, rate: float = 0.2, l2: float = 1.0) -> dict:
     """L2 logistic regression. Returns coefficients on the standardised features."""
-    matrix = np.array([[float(row[name]) for name in FEATURES] for row in features], dtype=float)
-    target = np.array(labels, dtype=float)
-    mean = matrix.mean(axis=0)
-    scale = matrix.std(axis=0)
-    scale[scale < 1e-6] = 1.0
-    scaled = (matrix - mean) / scale
-    weights = np.zeros(len(FEATURES))
+    n_rows = len(features)
+    n_cols = len(FEATURES)
+    matrix = np.array([[float(row[name]) for name in FEATURES] for row in features], dtype=np.float64).reshape(
+        n_rows, n_cols
+    )
+    target = np.array(labels, dtype=np.float64)
+    mean = np.zeros(n_cols, dtype=np.float64)
+    scale = np.ones(n_cols, dtype=np.float64)
+    if n_rows > 0:
+        for col in range(n_cols):
+            _, col_mean, _, var_pop, _ = welford_stats(matrix[:, col])
+            mean[col] = col_mean
+            col_std = math.sqrt(max(var_pop, 0.0))
+            scale[col] = col_std if col_std >= 1e-6 else 1.0
+        scaled = (matrix - mean) / scale
+    else:
+        scaled = np.zeros((0, n_cols), dtype=np.float64)
+    weights = np.zeros(n_cols, dtype=np.float64)
     bias = 0.0
     count = max(len(target), 1)
     for _ in range(steps):
-        probability = _sigmoid(scaled @ weights + bias)
-        residual = (probability - target) / count
-        weights -= rate * (scaled.T @ residual + (l2 / count) * weights)
-        bias -= rate * float(residual.sum())
+        if n_rows > 0:
+            logits = np.array(
+                [repro_dot(scaled[row_idx], weights) + bias for row_idx in range(n_rows)],
+                dtype=np.float64,
+            )
+            probs = _sigmoid(logits)
+            residual = (probs - target) / count
+            grad_w = np.array(
+                [
+                    repro_dot(scaled[:, col], residual) + (l2 / count) * weights[col]
+                    for col in range(n_cols)
+                ],
+                dtype=np.float64,
+            )
+            weights = weights - rate * grad_w
+            bias -= rate * repro_sum(residual)
+        else:
+            weights = weights - rate * ((l2 / count) * weights)
     return {
         "features": list(FEATURES),
         "mean": mean.tolist(),
         "scale": scale.tolist(),
         "weights": weights.tolist(),
-        "bias": bias,
+        "bias": float(bias),
         "penalty": PENALTY,
     }
 
 
 def probability(features: dict, model: dict) -> float:
-    mean = np.array(model["mean"], dtype=float)
-    scale = np.array(model["scale"], dtype=float)
-    weights = np.array(model["weights"], dtype=float)
-    vector = np.array([float(features.get(name) or 0.0) for name in model["features"]], dtype=float)
+    mean = np.array(model["mean"], dtype=np.float64)
+    scale = np.array(model["scale"], dtype=np.float64)
+    weights = np.array(model["weights"], dtype=np.float64)
+    vector = np.array([float(features.get(name) or 0.0) for name in model["features"]], dtype=np.float64)
     scaled = (vector - mean) / scale
-    return float(_sigmoid(scaled @ weights + float(model["bias"])))
+    return _sigmoid_scalar(repro_dot(scaled, weights) + float(model["bias"]))
 
 
 def trust_point(correct: bool, refused: bool, expect_refuse: bool = False) -> int:

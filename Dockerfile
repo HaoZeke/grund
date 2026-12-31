@@ -58,6 +58,7 @@ RUN python3 -m pip install \
         'uvicorn==0.54.0' \
         'pydantic==2.14.2' \
         'numpy==2.5.4' \
+        'rgsafemath==0.20.6' \
         'httpx==0.28.1' \
         'onnxruntime==1.31.1' \
         'tokenizers==0.23.3'
